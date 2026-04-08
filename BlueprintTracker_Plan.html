@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blueprint Tracker – iOS App Design Plan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0f1a;
+    --surface: #111827;
+    --border: #1f2937;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.15);
+    --orange: #f97316;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 48px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { padding: 24px; }
+    .page-break { page-break-before: always; }
+    h2 { page-break-after: avoid; }
+    table, .card { page-break-inside: avoid; }
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 2px solid var(--green);
+  }
+
+  header h1 {
+    font-size: 2.4em;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+  }
+
+  header h1 span { color: var(--green); }
+
+  header p {
+    color: var(--muted);
+    font-size: 1.05em;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  header .meta {
+    margin-top: 16px;
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+
+  h2 {
+    font-size: 1.5em;
+    font-weight: 700;
+    margin-top: 40px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--green);
+  }
+
+  h3 {
+    font-size: 1.15em;
+    font-weight: 600;
+    margin-top: 24px;
+    margin-bottom: 10px;
+  }
+
+  p, li { color: var(--text); font-size: 0.95em; }
+  p { margin-bottom: 12px; }
+
+  ul, ol { margin-left: 20px; margin-bottom: 16px; }
+  li { margin-bottom: 6px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+
+  .card h3 { margin-top: 0; }
+
+  .tech-badge {
+    display: inline-block;
+    background: var(--green-dim);
+    color: var(--green);
+    font-size: 0.8em;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .step-category {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+
+  .step-category h4 {
+    font-size: 0.9em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+
+  .step-category.sleep h4 { color: #818cf8; }
+  .step-category.morning h4 { color: var(--orange); }
+  .step-category.fitness h4 { color: var(--green); }
+
+  .step-category ol {
+    margin-left: 16px;
+    margin-bottom: 0;
+  }
+
+  .step-category li {
+    font-size: 0.88em;
+    margin-bottom: 4px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 0.88em;
+  }
+
+  th {
+    background: var(--surface);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .screen-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .file-tree {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-family: 'SF Mono', 'Menlo', monospace;
+    font-size: 0.82em;
+    line-height: 1.7;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .file-tree .folder { color: var(--blue); font-weight: 600; }
+  .file-tree .file { color: var(--muted); }
+  .file-tree .comment { color: #4b5563; }
+
+  .impl-order {
+    counter-reset: phase;
+    list-style: none;
+    margin-left: 0;
+  }
+
+  .impl-order li {
+    counter-increment: phase;
+    position: relative;
+    padding-left: 48px;
+    margin-bottom: 12px;
+  }
+
+  .impl-order li::before {
+    content: counter(phase);
+    position: absolute;
+    left: 0;
+    width: 32px;
+    height: 32px;
+    background: var(--green-dim);
+    color: var(--green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85em;
+    line-height: 32px;
+    text-align: center;
+  }
+
+  .impl-order li strong { color: var(--text); }
+  .impl-order li span { color: var(--muted); font-size: 0.9em; }
+
+  .arch-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .arch-layer {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .arch-box {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.82em;
+    font-weight: 600;
+  }
+
+  .arch-box.view { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+  .arch-box.vm { background: rgba(168,85,247,0.15); color: var(--purple); border: 1px solid rgba(168,85,247,0.3); }
+  .arch-box.data { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+
+  .arch-arrow {
+    color: var(--muted);
+    font-size: 1.2em;
+    margin-bottom: 8px;
+  }
+
+  .arch-label {
+    font-size: 0.75em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .design-colors {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .color-swatch {
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span>Blueprint</span> Tracker</h1>
+  <p>Design plan for a native SwiftUI iOS app that tracks the 10-step Blueprint protocol daily, with streak tracking, a polished UI, and Duolingo-style notifications.</p>
+  <div class="meta">iOS 17+ &bull; SwiftUI &bull; SwiftData &bull; WidgetKit &bull; MVVM</div>
+</header>
+
+<!-- ============================================ -->
+<h2>The Protocol</h2>
+<p>10 fixed daily steps from the Blueprint Protocol PDF, grouped into 3 natural categories:</p>
+
+<div class="steps-grid">
+  <div class="step-category sleep">
+    <h4>Sleep (Evening)</h4>
+    <ol>
+      <li>Identify as a professional sleeper</li>
+      <li>Have a peaceful sleep environment</li>
+      <li>Go to bed at the same time every night</li>
+      <li>Wake up at the same time every day</li>
+    </ol>
+  </div>
+  <div class="step-category morning">
+    <h4>Morning Routine</h4>
+    <ol start="5">
+      <li>Oral hygiene: Floss, brush, tongue scraper</li>
+      <li>Get natural morning light</li>
+      <li>Breath work or meditation</li>
+    </ol>
+  </div>
+  <div class="step-category fitness">
+    <h4>Fitness</h4>
+    <ol start="8">
+      <li>Pre-workout nutrition and supplements</li>
+      <li>Exercise</li>
+      <li>Shower</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<h2>Architecture</h2>
+
+<div style="margin-bottom: 16px;">
+  <span class="tech-badge">SwiftUI</span>
+  <span class="tech-badge">SwiftData</span>
+  <span class="tech-badge">UserNotifications</span>
+  <span class="tech-badge">WidgetKit</span>
+  <span class="tech-badge">MVVM</span>
+  <span class="tech-badge">Swift 6</span>
+</div>
+
+<div class="arch-diagram">
+  <div class="arch-label">Views (SwiftUI)</div>
+  <div class="arch-layer">
+    <div class="arch-box view">TodayView</div>
+    <div class="arch-box view">CalendarView</div>
+    <div class="arch-box view">StatsView</div>
+    <div class="arch-box view">SettingsView</div>
+  </div>
+  <div class="arch-arrow">&darr;</div>
+  <div class="arch-label">ViewModels</div>
+  <div class="arch-layer">
+    <div class="arch-box vm">ProtocolViewModel</div>
+    <div class="arch-box vm">StatsViewModel</div>
+    <div class="arch-box vm">NotificationManager</div>
+  </div>
+  <div class="arch-arrow">&darr;</div>
+  <div class="arch-label">Data Layer (SwiftData)</div>
+  <div class="arch-layer">
+    <div class="arch-box data">DayLog @Model</div>
+    <div class="arch-box data">AppSettings @Model</div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<h2>Data Models</h2>
+
+<div class="card">
+  <h3>DayLog (SwiftData @Model)</h3>
+  <ul>
+    <li><strong>date: Date</strong> &mdash; normalized to midnight, unique constraint</li>
+    <li><strong>completedSteps: [Int]</strong> &mdash; array of step indices that are checked off</li>
+    <li><strong>completedAt: Date?</strong> &mdash; timestamp when all steps completed, nil if incomplete</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>AppSettings (SwiftData @Model)</h3>
+  <ul>
+    <li><strong>morningReminderTime: Date</strong> &mdash; default 7:00 AM</li>
+    <li><strong>eveningReminderTime: Date</strong> &mdash; default 9:00 PM</li>
+    <li><strong>notificationsEnabled: Bool</strong></li>
+    <li><strong>streakRecord: Int</strong> &mdash; all-time longest streak</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>ProtocolStep (Static Struct)</h3>
+  <ul>
+    <li><strong>index: Int</strong>, <strong>title: String</strong>, <strong>category: StepCategory</strong>, <strong>icon: String</strong> (SF Symbol)</li>
+    <li>StepCategory enum: <code>.sleep</code>, <code>.morning</code>, <code>.fitness</code></li>
+  </ul>
+</div>
+
+<!-- ============================================ -->
+<div class="page-break"></div>
+<h2>Screens</h2>
+
+<div class="screen-grid">
+  <div class="card">
+    <h3>1. Today View (Home)</h3>
+    <ul>
+      <li>Current streak (flame icon + number)</li>
+      <li>Circular progress ring (X/10)</li>
+      <li>Steps grouped by category with animated checkboxes</li>
+      <li>Haptic feedback on toggle</li>
+      <li>Confetti animation on full completion</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>2. Calendar View</h3>
+    <ul>
+      <li>Weekly grid: 7 columns, rows = 10 steps, colored cells</li>
+      <li>Monthly heatmap: GitHub-style contribution graph</li>
+      <li>Tap any day to see detail sheet</li>
+      <li>Swipeable navigation between periods</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>3. Stats View</h3>
+    <ul>
+      <li>Current &amp; longest streak cards</li>
+      <li>Total days tracked, daily average</li>
+      <li>Per-step completion rate bar chart</li>
+      <li>4-week trend line chart (Swift Charts)</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>4. Settings View</h3>
+    <ul>
+      <li>Morning &amp; evening reminder time pickers</li>
+      <li>Notification on/off toggle</li>
+      <li>About Blueprint Protocol link</li>
+      <li>Version info</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<h2>Notification System (Duolingo-Style)</h2>
+<p>The core engagement mechanic. Uses <code>UNUserNotificationCenter</code> for local notifications, rescheduled daily based on completion state.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Trigger</th>
+      <th>Time</th>
+      <th>Message Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Morning kickoff</strong></td>
+      <td>User's morning time (7 AM)</td>
+      <td>"Good morning! Your Blueprint protocol is waiting."</td>
+    </tr>
+    <tr>
+      <td><strong>Midday nudge</strong></td>
+      <td>1:00 PM (if &lt; 50% done)</td>
+      <td>"You've done 3/10 steps. Keep the momentum going!"</td>
+    </tr>
+    <tr>
+      <td><strong>Evening push</strong></td>
+      <td>User's evening time (9 PM)</td>
+      <td>"Still 4 steps left. Don't let your streak slip!"</td>
+    </tr>
+    <tr>
+      <td><strong>Streak at risk</strong></td>
+      <td>10:30 PM (if incomplete)</td>
+      <td>"Your 14-day streak ends at midnight! There's still time."</td>
+    </tr>
+    <tr>
+      <td><strong>Streak lost</strong></td>
+      <td>Next morning</td>
+      <td>"Your streak ended at 14 days. Start a new one today?"</td>
+    </tr>
+    <tr>
+      <td><strong>Milestone</strong></td>
+      <td>On completion</td>
+      <td>"7-day streak! You're forming a real habit."</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="card">
+  <h3>Notification Personality</h3>
+  <ul>
+    <li><strong>Day 1 missed:</strong> Gentle &mdash; "No worries, tomorrow is a fresh start."</li>
+    <li><strong>Day 2 missed:</strong> Nudge &mdash; "Hey, your protocol is collecting dust..."</li>
+    <li><strong>Day 3+ missed:</strong> Guilt &mdash; "We haven't seen you in 3 days. Even 1 step counts."</li>
+    <li><strong>After return:</strong> Warm &mdash; "Welcome back! Let's rebuild that streak."</li>
+  </ul>
+</div>
+
+<!-- ============================================ -->
+<h2>Home Screen Widget</h2>
+<div class="card">
+  <ul>
+    <li><strong>Small widget:</strong> Streak flame + number, circular progress ring (X/10)</li>
+    <li><strong>Medium widget:</strong> Streak + progress ring + list of remaining uncompleted steps</li>
+    <li>Uses App Group for shared SwiftData store between app and widget</li>
+  </ul>
+</div>
+
+<!-- ============================================ -->
+<div class="page-break"></div>
+<h2>Project Structure</h2>
+
+<div class="file-tree"><span class="folder">BlueprintTracker/</span>
+  <span class="file">BlueprintTrackerApp.swift</span>          <span class="comment">// App entry, SwiftData container</span>
+  <span class="folder">Models/</span>
+    <span class="file">DayLog.swift</span>                     <span class="comment">// SwiftData @Model</span>
+    <span class="file">AppSettings.swift</span>                <span class="comment">// SwiftData @Model</span>
+    <span class="file">ProtocolStep.swift</span>               <span class="comment">// Static step definitions</span>
+    <span class="file">StepCategory.swift</span>               <span class="comment">// Enum for grouping</span>
+  <span class="folder">ViewModels/</span>
+    <span class="file">ProtocolViewModel.swift</span>          <span class="comment">// Today + Calendar logic</span>
+    <span class="file">StatsViewModel.swift</span>             <span class="comment">// Stats computation</span>
+  <span class="folder">Views/</span>
+    <span class="file">MainTabView.swift</span>                <span class="comment">// Tab bar container</span>
+    <span class="folder">Today/</span>
+      <span class="file">TodayView.swift</span>                <span class="comment">// Main checklist</span>
+      <span class="file">StepRowView.swift</span>              <span class="comment">// Step row + checkbox</span>
+      <span class="file">ProgressRingView.swift</span>         <span class="comment">// Circular progress</span>
+      <span class="file">StreakBadgeView.swift</span>           <span class="comment">// Flame + count</span>
+      <span class="file">ConfettiView.swift</span>             <span class="comment">// Celebration</span>
+    <span class="folder">Calendar/</span>
+      <span class="file">ProtocolCalendarView.swift</span>     <span class="comment">// Grid + heatmap</span>
+      <span class="file">DayDetailSheet.swift</span>           <span class="comment">// Day detail</span>
+    <span class="folder">Stats/</span>
+      <span class="file">StatsView.swift</span>                <span class="comment">// Charts + streaks</span>
+    <span class="folder">Settings/</span>
+      <span class="file">SettingsView.swift</span>             <span class="comment">// Preferences</span>
+  <span class="folder">Services/</span>
+    <span class="file">NotificationManager.swift</span>        <span class="comment">// Notification scheduling</span>
+    <span class="file">StreakCalculator.swift</span>            <span class="comment">// Streak computation</span>
+  <span class="folder">Extensions/</span>
+    <span class="file">Date+Extensions.swift</span>            <span class="comment">// Date helpers</span>
+  <span class="folder">Resources/</span>
+    <span class="file">Assets.xcassets</span>                  <span class="comment">// Icons, colors</span>
+<span class="folder">BlueprintTrackerWidget/</span>
+  <span class="file">BlueprintTrackerWidget.swift</span>       <span class="comment">// Widget entry point</span>
+  <span class="file">WidgetViews.swift</span>                  <span class="comment">// Small + medium views</span></div>
+
+<!-- ============================================ -->
+<h2>Visual Design</h2>
+
+<div class="design-colors">
+  <div class="color-swatch" style="background: #0a0f1a;" title="Background"></div>
+  <div class="color-swatch" style="background: #111827;" title="Surface"></div>
+  <div class="color-swatch" style="background: #22c55e;" title="Green accent"></div>
+  <div class="color-swatch" style="background: #f97316;" title="Orange (streak)"></div>
+  <div class="color-swatch" style="background: #818cf8;" title="Blue-purple (sleep)"></div>
+  <div class="color-swatch" style="background: #e5e7eb;" title="Text"></div>
+</div>
+
+<ul>
+  <li><strong>Color palette:</strong> Deep navy background with green accent. Green for completed, muted gray for pending.</li>
+  <li><strong>Typography:</strong> SF Pro Rounded for headers, SF Pro for body text</li>
+  <li><strong>Animations:</strong> Spring animations on checkbox, confetti on completion, scale on streak updates</li>
+  <li><strong>Dark mode first</strong>, with light mode support</li>
+  <li><strong>SF Symbols</strong> for all icons</li>
+</ul>
+
+<!-- ============================================ -->
+<h2>Implementation Order</h2>
+
+<ol class="impl-order">
+  <li><strong>Project setup + Data models</strong><br><span>Xcode project, SwiftData models, static step definitions</span></li>
+  <li><strong>Today View</strong><br><span>Main checklist with toggle, progress ring, streak badge</span></li>
+  <li><strong>Persistence + Streak logic</strong><br><span>SwiftData CRUD, streak calculator</span></li>
+  <li><strong>Calendar View</strong><br><span>Weekly grid, monthly heatmap, swipeable navigation</span></li>
+  <li><strong>Stats View</strong><br><span>Charts and streak statistics</span></li>
+  <li><strong>Notification system</strong><br><span>Full Duolingo-style notification scheduling</span></li>
+  <li><strong>Settings</strong><br><span>Notification time pickers, preferences</span></li>
+  <li><strong>Widget</strong><br><span>WidgetKit small + medium widgets with App Group</span></li>
+  <li><strong>Polish</strong><br><span>Animations, haptics, confetti, onboarding screen</span></li>
+</ol>
+
+</body>
+</html>
